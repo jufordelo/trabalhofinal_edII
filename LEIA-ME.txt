@@ -1,0 +1,79 @@
+# Testes simples do main.
+
+Este documento descreve os quatro testes básicos do projeto Tuple Space Search (main.). Eles estão no `main.c` e rodam automaticamente quando o programa é executado.
+
+## Como executar
+
+```bash
+gcc -std=c99 -Wall -Wextra -o main. main.c
+./main.
+```
+
+No Windows, execute `main..exe` no lugar de `./main.`.
+
+## Função testada
+
+```c
+int buscar_filtro(int pacote[5], int filtros[][5], int quantidade);
+```
+
+Parâmetros:
+- `pacote`: os 5 campos do pacote que será classificado.
+- `filtros`: a base de filtros, com uma linha por filtro.
+- `quantidade`: quantos filtros existem na base.
+
+Retorno:
+- A posição do filtro encontrado.
+- `-1` se nenhum filtro corresponder.
+
+Quando mais de um filtro corresponde ao pacote, retorna o de **menor posição**, que tem maior prioridade, como em um firewall.
+
+## Formato dos dados
+
+Cada filtro e cada pacote têm cinco campos, nesta ordem:
+
+| Posição | Campo |
+|---|---|
+| 0 | Origem |
+| 1 | Destino |
+| 2 | Protocolo (6 = TCP, 17 = UDP) |
+| 3 | Porta de origem |
+| 4 | Porta de destino |
+
+Em um filtro, o valor `-1` significa que aquele campo aceita qualquer valor (curinga).
+
+## Base de filtros usada nos testes
+
+| Posição | Filtro | Significado |
+|---|---|---|
+| 0 | `{1, 2, 6, -1, 80}` | TCP para a porta 80 |
+| 1 | `{1, 2, 17, -1, 53}` | UDP para a porta 53 |
+| 2 | `{-1, -1, 6, -1, -1}` | Qualquer pacote TCP (filtro geral) |
+
+## Testes
+
+| # | Teste | Pacote | Resultado esperado |
+|---|---|---|---|
+| 1 | Pacote TCP na porta 80 | `{1, 2, 6, 5000, 80}` | `0` |
+| 2 | Pacote UDP na porta 53 | `{1, 2, 17, 4000, 53}` | `1` |
+| 3 | Pacote TCP em outra porta, usando um filtro mais geral | `{1, 2, 6, 5000, 443}` | `2` |
+| 4 | Pacote sem correspondência | `{9, 9, 1, 1000, 22}` | `-1` |
+
+Observações:
+- No teste 1, o pacote casa com os filtros 0 e 2. O resultado é `0` por causa da prioridade.
+- No teste 3, o filtro 0 não casa porque a porta é 443, então o filtro geral (posição 2) é o escolhido.
+
+## Saída esperada
+
+```
+[OK] Pacote TCP na porta 80
+[OK] Pacote UDP na porta 53
+[OK] Pacote TCP em outra porta
+[OK] Pacote sem filtro correspondente
+
+Resultado: 4 de 4 testes passaram.
+```
+
+## Limitações dos testes
+
+Estes testes verificam apenas se a busca retorna o filtro correto em quatro casos simples. Eles **não** medem o desempenho e não comprovam os ganhos de velocidade do main. descritos no artigo.
