@@ -1,18 +1,17 @@
-# Tuple Space Search (main.c) em C
+# Tuple Space Search 
 
 Implementação simples do algoritmo **Tuple Space Search** para classificação de pacotes (regras de firewall), baseada no artigo:
 
 > Srinivasan, V.; Suri, S.; Varghese, G. *Packet Classification using Tuple Space Search*. SIGCOMM, 1999.
 
 ## Integrantes
+JOÃO FRANCISCO ARCARI 20250019680
 
-| Nome | Matrícula |
-|---|---|
-| [JOÃO FRANCISCO ARCARI] | [20250019680] |
-| [JÚLIA FORMAGINI GIRARDELO] | [20250015386] |
-| [LUCAS VITORIO DORNELES ALBUQUERQUE] | [20260022301] |
+JÚLIA FORMAGINI GIRARDELO 20250015386
 
-Disciplina: [ESTRUTURA DE DADOS II] | Data: [04/10/2026]
+LUCAS VITORIO DORNELES ALBUQUERQUE 20260022301
+
+Disciplina: ESTRUTURA DE DADOS II | Data: 04/12/2026
 
 ## O que o programa faz
 
@@ -143,15 +142,11 @@ Cada posição `cabeca[b]` guarda a posição do primeiro filtro do bucket `b` (
 | `achar_ou_criar_tupla` | Procura a tupla de uma máscara e cria se ainda não existir |
 | `construir_main.c` | Coloca cada filtro na tabela hash da sua tupla |
 | `casa` | Confere se o pacote corresponde ao filtro (trata colisões de hash) |
+
+
+
+
+
 | `buscar_filtro` | Busca o filtro de maior prioridade para um pacote |
 
-## Limitações conhecidas
-
-- **Sem prefixos de IP.** O artigo usa o comprimento do prefixo de cada campo. Aqui cada campo é valor exato ou curinga (`-1`), então a tupla é uma máscara de 5 bits.
-- **Sem faixas de porta.** Não há tratamento de ranges (nível de aninhamento e `RangeId` do artigo). Portas são valor exato ou curinga.
-- **Não implementa as otimizações do artigo:** Tuple Pruning, marcadores e pré-computação, Rectangle Search e a heurística de balanceamento.
-- **Sem inserção e remoção dinâmica de um filtro.** A base é montada de uma vez por `construir_main.c`, que reconstrói tudo. Se os filtros mudarem, é preciso chamá-la novamente.
-- **Limites fixos no código:** no máximo 100 filtros (`MAX_FILTROS`), 32 tuplas (`MAX_TUPLAS`, o máximo possível com 5 campos) e 16 buckets por tabela hash (`TAM_HASH`). O código não verifica se a quantidade de filtros ultrapassa 100, então uma base maior causaria erro de memória.
-- **Estado global.** A estrutura do main.c fica em variáveis globais (`tuplas`, `num_tuplas`, `proximo`, `base`), então só existe uma base ativa por vez. Isso foi mantido para que `buscar_filtro` tenha a assinatura pedida pelos testes.
-- **Os testes não medem desempenho.** Eles verificam apenas a correção em 4 casos simples. Não há benchmark comparando o main.c com a busca linear, e o programa não comprova os ganhos de desempenho descritos no artigo.
 - **Valores negativos.** Como `-1` é o curinga, ele não pode ser usado como valor real de um campo.
